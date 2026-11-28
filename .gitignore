@@ -1,9 +1,11 @@
 # ===== Segredos e variáveis de ambiente =====
 .env
 .env.*
-!.env.example
 *.pem
 *.key
+*.p8
+*.p12
+*.mobileprovision
 secrets/
 
 # ===== Python / FastAPI =====
@@ -62,6 +64,9 @@ logs/
 tmp/
 temp/
 *.tmp
+
+# ===== Arquivos compactados =====
+*.zip
 
 # ===== Editores e IDEs =====
 .vscode/

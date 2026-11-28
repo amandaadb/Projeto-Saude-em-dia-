@@ -9,12 +9,12 @@ O repositório tem **três** arquivos `.gitignore`, cada um com um papel:
 | Arquivo | Papel |
 | :--- | :--- |
 | `.gitignore` (raiz) | Regras gerais: segredos, Python, Node, editores e sistema operacional. O bloco abaixo é a cópia de referência |
-| `backend/.gitignore` | Regras do back-end (`.env`, `__pycache__`, ambientes virtuais) |
-| `frontend/.gitignore` | Regras do front-end (Expo, `node_modules`, `/ios` e `/android` gerados, `.env*.local`) |
+| `backend/.gitignore` | Regras do back-end (`.env*`, chaves, `__pycache__`, ambientes virtuais) |
+| `frontend/.gitignore` | Regras do front-end (Expo, `node_modules`, `/ios` e `/android` gerados, `.env*`, chaves) |
 
-Para o Git aplicar as regras da raiz, copie o conteúdo do bloco abaixo para um arquivo chamado `.gitignore` na raiz do repositório. Este documento serve como referência para a equipe.
+O Git já aplica o `.gitignore` da raiz. O bloco abaixo é uma **cópia de referência** para a equipe: se alterar o arquivo, atualize o bloco no mesmo Pull Request.
 
-Ao alterar um dos três arquivos, confira se a lista de segredos continua igual nos três (`.env`, `*.pem`, `*.key`, `*.jks`, `*.p8`, `*.p12` e `*.mobileprovision`).
+Ao alterar um dos três arquivos, confira se a lista de segredos continua igual nos três (`.env`, `.env.*`, `*.pem` e `*.key`). Certificados de assinatura do aplicativo (`*.jks`, `*.p8`, `*.p12` e `*.mobileprovision`) ficam na raiz e no front-end.
 
 Antes do primeiro commit de qualquer arquivo novo de configuração, rode `git status` e confira se nenhum `.env` aparece na lista.
 
@@ -22,7 +22,7 @@ Antes do primeiro commit de qualquer arquivo novo de configuração, rode `git s
 
 | Grupo | Motivo |
 | :--- | :--- |
-| Variáveis de ambiente (`.env`, `.env.*`) | Contêm chaves do Supabase, segredo do JWT e senhas. O modelo `.env.example` **é versionado**, sem valores reais |
+| Variáveis de ambiente (`.env`, `.env.*`) | Contêm chaves do Supabase, segredo do JWT, credenciais da Twilio e senhas. A lista de variáveis está em [backend/README.md](./backend/README.md) |
 | Certificados e chaves (`*.pem`, `*.key`, `*.jks`, `*.p8`, `*.p12`) | Dão acesso a contas e assinatura do aplicativo |
 | Ambientes virtuais e dependências | São gerados localmente e ocupam muito espaço |
 | Caches e arquivos compilados | São gerados automaticamente |
@@ -30,18 +30,19 @@ Antes do primeiro commit de qualquer arquivo novo de configuração, rode `git s
 | Configurações de editor | São pessoais de cada integrante |
 | Arquivos do sistema operacional | Não fazem parte do projeto |
 | Logs e builds | São gerados durante execução e publicação |
+| Arquivos compactados (`*.zip`) | Cópias de pastas que já estão no repositório e só aumentam o tamanho dele |
 
-> **Nunca** envie o `.env` para o repositório. Se isso acontecer, troque imediatamente as chaves do Supabase e o segredo do JWT: remover o arquivo depois não apaga o conteúdo do histórico do Git.
-
-> **Atenção:** o `frontend/.gitignore` tem uma linha solta escrita `example`. Se não for intencional, remova.
+> **Nunca** envie o `.env` para o repositório. Se isso acontecer, troque imediatamente as chaves do Supabase, o segredo do JWT e as credenciais da Twilio: remover o arquivo depois não apaga o conteúdo do histórico do Git.
 
 ```gitignore
 # ===== Segredos e variáveis de ambiente =====
 .env
 .env.*
-!.env.example
 *.pem
 *.key
+*.p8
+*.p12
+*.mobileprovision
 secrets/
 
 # ===== Python / FastAPI =====
@@ -101,6 +102,9 @@ tmp/
 temp/
 *.tmp
 
+# ===== Arquivos compactados =====
+*.zip
+
 # ===== Editores e IDEs =====
 .vscode/
 .idea/
@@ -111,3 +115,4 @@ temp/
 .DS_Store
 Thumbs.db
 desktop.ini
+```

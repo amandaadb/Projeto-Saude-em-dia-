@@ -41,6 +41,13 @@ Sem autorização prévia e por escrito de todos os titulares, NÃO É PERMITIDO
 - Usar o projeto para fins comerciais.
 
 
+COMPONENTES DE TERCEIROS
+
+O MedControl usa bibliotecas e serviços de terceiros (por exemplo, React
+Native, Expo, FastAPI, Supabase e Twilio), que seguem as próprias licenças
+e termos de uso. Esta licença não altera esses termos.
+
+
 ISENÇÃO DE GARANTIA
 
 O software é fornecido "COMO ESTÁ", sem garantias de qualquer tipo,
