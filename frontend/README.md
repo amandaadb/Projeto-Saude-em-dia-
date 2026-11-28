@@ -1,6 +1,6 @@
 # Front-end - MedControl
 
-> Aplicativo móvel do MedControl, desenvolvido em **React Native + Expo (SDK 57)** com **Expo Router**. Nesta etapa, o app utiliza **dados de teste** (`src/mocks/`); a integração com a API do `backend/` será feita em uma próxima etapa.
+> Aplicativo móvel do MedControl, desenvolvido em **React Native + Expo (SDK 58)** com **Expo Router**. Nesta entrega, o app utiliza **dados de teste** (`src/mocks/`); a integração com a API do `backend/` é uma melhoria planejada para as próximas versões.
 
 Documentação relacionada: [Leia-me principal](../README.md) · [Back-end](../backend/README.md) · [UI/UX](../UI-UX.md) · [Componentes](../COMPONENTS.md) · [Acessibilidade](../ACCESSIBILITY.md) · [Protótipo](../docs/prototipo.md) · [Changelog](../CHANGELOG.md) · [Contribuindo](../CONTRIBUTING.md)
 
@@ -11,7 +11,7 @@ Documentação relacionada: [Leia-me principal](../README.md) · [Back-end](../b
 | Tecnologia | Uso |
 | :--- | :--- |
 | **React Native** | Desenvolvimento do aplicativo móvel |
-| **Expo (SDK 57)** | Ambiente de desenvolvimento e execução |
+| **Expo (SDK 58)** | Ambiente de desenvolvimento e execução |
 | **Expo Router** | Navegação baseada em arquivos (rotas) |
 | **TypeScript** | Tipagem dos dados, espelhando `backend/models.py` |
 | **Inter e Nunito Sans** | Fontes (via `@expo-google-fonts`) |
@@ -96,15 +96,17 @@ src/
 
 ## Pendências conhecidas da integração
 
-Para a equipe do front-end e do back-end alinharem antes de ligar o app à API:
+Estes pontos ficam registrados para quando o app for ligado à API (melhorias futuras):
 
 - O cliente `services/api.ts` ainda **não tem a função de cadastro** (`/api/auth/register`);
 - A **exclusão de conta** em Ajustes hoje apenas faz logout (no mock). Na API, é uma exclusão lógica;
-- Ao excluir um medicamento, o back-end **não desativa as rotinas**; o app precisa chamar a exclusão de cada rotina;
+- Ao excluir um medicamento, o back-end **já desativa as rotinas dele**; o app só precisa chamar a exclusão do medicamento;
+- Ao registrar uma dose como tomada, o back-end **desconta o estoque automaticamente**. Hoje o app (dados de teste) não faz isso; na integração, o estoque exibido deve vir da API, sem descontar de novo no app;
 - O back-end aceita registrar a **mesma dose duas vezes**; o app impede isso (só dose pendente pode ser registrada);
 - O filtro por `days_of_week` ainda não existe (`TODO` em `utils/doses.ts`), porque o formato dos valores não foi definido;
-- As preferências de notificação ficam só no aparelho e **não têm efeito**: o app não envia notificações. Com os lembretes por WhatsApp, a preferência e o número passarão a ser **guardados no servidor**, então será preciso novo contrato com o back-end (campos e endpoints), e a tela de Ajustes deverá pedir o consentimento de forma separada;
-- O registro de dose usa `Alert.alert`, e a tela de login precisa ser confirmada ou criada;
+- As preferências de notificação ficam só no aparelho e **não têm efeito**: o app não envia notificações. O back-end já tem lembretes por **SMS** (`GET`, `PUT` e `DELETE` em `/api/reminders`), que guardam o número e o consentimento no servidor. Falta o app ter uma tela de Ajustes que peça o número e o consentimento de forma separada, e o cliente `services/api.ts` ainda não tem essas chamadas;
+- O registro de dose usa `Alert.alert`;
+- **O app não tem tela de login nem de cadastro.** Elas precisam ser criadas junto com a integração;
 - As notificações do celular e a integração com Google Agenda e com o calendário do aparelho são etapas futuras e ainda não têm biblioteca instalada nem permissões configuradas.
 
 ## Acessibilidade
