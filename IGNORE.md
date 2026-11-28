@@ -16,15 +16,13 @@ O Git já aplica o `.gitignore` da raiz. O bloco abaixo é uma **cópia de refer
 
 Ao alterar um dos três arquivos, confira se a lista de segredos continua igual nos três (`.env`, `.env.*`, `*.pem` e `*.key`). Certificados de assinatura do aplicativo (`*.jks`, `*.p8`, `*.p12` e `*.mobileprovision`) ficam na raiz e no front-end.
 
-O modelo de variáveis do back-end é o `backend/.env.example`, que **é versionado** e nunca deve ter valores reais.
-
 Antes do primeiro commit de qualquer arquivo novo de configuração, rode `git status` e confira se nenhum `.env` aparece na lista.
 
 ## O que é ignorado e por quê?
 
 | Grupo | Motivo |
 | :--- | :--- |
-| Variáveis de ambiente (`.env`, `.env.*`) | Contêm chaves do Supabase, segredo do JWT, credenciais da Twilio e senhas. O modelo `.env.example` **é versionado**, sem valores reais |
+| Variáveis de ambiente (`.env`, `.env.*`) | Contêm chaves do Supabase, segredo do JWT, credenciais da Twilio e senhas. A lista de variáveis está em [backend/README.md](./backend/README.md) |
 | Certificados e chaves (`*.pem`, `*.key`, `*.jks`, `*.p8`, `*.p12`) | Dão acesso a contas e assinatura do aplicativo |
 | Ambientes virtuais e dependências | São gerados localmente e ocupam muito espaço |
 | Caches e arquivos compilados | São gerados automaticamente |
@@ -40,7 +38,6 @@ Antes do primeiro commit de qualquer arquivo novo de configuração, rode `git s
 # ===== Segredos e variáveis de ambiente =====
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 *.p8
