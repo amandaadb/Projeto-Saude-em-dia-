@@ -38,6 +38,8 @@ Este Código de Conduta vale para todos os espaços da comunidade (repositório,
 
 ## Aplicação
 
+No MedControl, a liderança responsável pela aplicação deste código é a **gestão do projeto** (Amanda Dias Barreto), com apoio dos demais integrantes da equipe. Se a denúncia envolver essa pessoa, escreva para outro integrante da equipe, listado no [README.md](./README.md#equipe).
+
 Casos de comportamento abusivo, de assédio ou de qualquer outra forma inaceitável podem ser denunciados aos líderes responsáveis pela aplicação deste código pelo e-mail:
 
 **amanda.db@uni9.edu.br**
