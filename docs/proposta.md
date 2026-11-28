@@ -6,19 +6,20 @@
 
 Pessoas em tratamento contínuo, principalmente idosos e pacientes com várias medicações, esquecem horários, tomam doses em duplicidade ou deixam o estoque acabar. Cuidadores têm dificuldade de acompanhar essa rotina.
 
-**Validação:** **[PREENCHER: como o problema foi validado]**
+**Validação:** o problema foi levantado pela equipe na fase de requisitos do projeto de extensão, a partir do público-alvo descrito no [README.md](../README.md). Nesta entrega acadêmica não houve pesquisa formal com usuários; a validação com pessoas usuárias fica como etapa futura.
 
 ## Solução
 
 Aplicativo que organiza medicamentos e horários, mostra a cada dia o que precisa ser tomado e registra o histórico de doses, reduzindo esquecimentos e uso fora do horário.
 
-Os lembretes são o próximo passo e seguirão três canais, nesta ordem de prioridade:
+Os lembretes seguem quatro canais:
 
-1. **WhatsApp:** canal inicial, porque a maioria do público já usa o aplicativo e ele não exige instalar nada novo. O envio parte do servidor;
-2. **Notificações padrão do celular:** geradas pelo próprio aparelho, em uma etapa seguinte;
-3. **Agendas:** integração com o Google Agenda e com o calendário do celular, em uma etapa futura.
+1. **SMS (implementado no back-end):** enviado pelo servidor por meio da Twilio, sem exigir que a pessoa instale nada novo. Exige consentimento próprio, e a ativação ainda é feita pela API, porque o aplicativo não tem tela para isso;
+2. **WhatsApp (planejado):** canal que a maioria do público já usa;
+3. **Notificações padrão do celular (planejado):** geradas pelo próprio aparelho;
+4. **Agendas (planejado):** integração com o Google Agenda e com o calendário do celular.
 
-Nenhum desses canais existe na versão atual.
+Somente o SMS existe na versão atual, e apenas no back-end.
 
 ## Escopo do MVP
 
@@ -31,25 +32,26 @@ Nenhum desses canais existe na versão atual.
 | 5 | Controle de estoque com selo de estoque baixo |
 | 6 | Perfil com dados de saúde e contato de emergência |
 
-> **Fora do MVP:** consultas e receitas, recompensas, modo cuidador, lembretes (WhatsApp, notificações do celular) e integração com agendas.
+> **Fora do MVP:** consultas e receitas, recompensas, modo cuidador, lembretes por WhatsApp e notificações do celular, e integração com agendas. Os lembretes por SMS foram implementados no back-end como entrega adicional.
 
 ## Situação das funcionalidades
 
-Em 30/10/2026. O app funciona com dados de teste; a integração com a API é a próxima etapa.
+Em 28/11/2026. O app funciona com dados de teste; a integração com a API fica como melhoria futura.
 
 | Funcionalidade | Back-end | Front-end | Integrado |
 | :--- | :--- | :--- | :--- |
-| Cadastro e login | Pronto | Tela de login **[CONFIRMAR]** | Não |
+| Cadastro e login | Pronto | Não implementado (não há tela de login nem de cadastro) | Não |
 | Medicamentos e horários | Pronto | Pronto (dados de teste) | Não |
 | Doses do dia e registro | Pronto | Pronto (dados de teste) | Não |
 | Histórico | Pronto | Pronto (dados de teste) | Não |
-| Estoque | Campo no banco | Ajuste manual e selo (limite fixo de 5) | Não |
+| Estoque | Pronto (limite por medicamento e desconto automático ao registrar dose tomada) | Ajuste manual e selo (limite fixo de 5) | Não |
 | Perfil e dados de saúde | Pronto | Pronto (dados de teste) | Não |
+| Lembretes por SMS (dose e estoque baixo) | Pronto (Twilio) | Não | Não |
+| Preferências de lembrete e consentimento | Pronto (`/api/reminders`) | Interruptor em Ajustes, sem efeito | Não |
 | Lembretes por WhatsApp | Não | Não | Não |
 | Notificações do celular | Não | Não | Não |
 | Integração com Google Agenda e calendário do celular | Não | Não | Não |
-| Preferências de lembrete e consentimento | Não (o banco não tem os campos) | Interruptor em Ajustes, sem efeito | Não |
-| Desconto automático de estoque | Não | Não | Não |
+| Desconto automático de estoque | Pronto | Não (dados de teste) | Não |
 
 ## Requisitos
 
@@ -71,16 +73,23 @@ Regras de negócio:
 - Não pode haver dois medicamentos com o mesmo nome e a mesma dosagem;
 - O estoque nunca fica negativo.
 
+### Implementados no back-end
+
+**Lembretes por SMS:**
+
+- Receber um SMS no horário de cada dose e quando o estoque de um medicamento estiver baixo;
+- Ativar e desativar os lembretes a qualquer momento, com **consentimento próprio**, separado do cadastro;
+- Informar o número que receberá as mensagens, em formato internacional;
+- Mensagem com texto genérico, sem nome de medicamento nem dado de saúde;
+- Descontar o estoque ao registrar uma dose tomada.
+
 ### Planejados (fora da versão atual)
 
-**Lembretes por WhatsApp (canal inicial):**
+**Lembretes no aplicativo e por WhatsApp:**
 
-- Receber uma mensagem de WhatsApp no horário de cada dose;
-- Ativar e desativar os lembretes a qualquer momento, com **consentimento próprio**, separado do cadastro;
-- Informar e confirmar o número de WhatsApp que receberá as mensagens;
-- Mensagem com texto genérico, sem nome de medicamento nem dado de saúde detalhado **[CONFIRMAR]**;
-- Aviso de estoque baixo pelo mesmo canal;
-- Parar de receber as mensagens de forma simples.
+- Tela no aplicativo para ativar o SMS, informar o número e dar o consentimento;
+- Receber a mensagem também por WhatsApp, com consentimento próprio;
+- Parar de receber as mensagens respondendo à própria mensagem.
 
 **Notificações do celular:**
 
@@ -94,14 +103,15 @@ Regras de negócio:
 
 **Outros:**
 
-- Descontar o estoque ao registrar a dose e avisar quando estiver acabando.
+- Descontar o estoque também no aplicativo, depois da integração com a API;
+- Telas de login e cadastro.
 
 ### Não funcionais
 
 - Interface acessível, pensando em idosos (veja [ACCESSIBILITY.md](../ACCESSIBILITY.md));
 - Acesso restrito aos dados do próprio usuário;
-- Tratamento cuidadoso dos dados de saúde (veja [privacidade.md](./privacidade.md)), em especial no conteúdo das mensagens de WhatsApp;
-- Dependência de serviços de terceiros para os lembretes (provedor de WhatsApp e Google), com custos e regras próprios **[CONFIRMAR]**;
+- Tratamento cuidadoso dos dados de saúde (veja [privacidade.md](./privacidade.md)), em especial no conteúdo das mensagens de SMS;
+- Dependência de serviços de terceiros para os lembretes (Twilio e, no futuro, WhatsApp e Google), com custos e regras próprios;
 - Aviso de que o app **não substitui orientação médica**.
 
 > O MedControl é uma ferramenta de organização e **não substitui orientação médica**.
