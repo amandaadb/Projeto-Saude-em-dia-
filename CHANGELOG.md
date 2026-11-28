@@ -2,10 +2,20 @@
 
 > Registro das mudanças notáveis do projeto, seguindo o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
+## [2026-11-28]
+
+### Alterado
+- `README.md`: situação do projeto, tabela de funcionalidades, tecnologias, roadmap e versão do Expo (SDK 58); restaurada a referência às imagens do protótipo; tela de login registrada como não implementada.
+- `backend/README.md`: removidas a seção de novidades e as referências a arquivos que não existem no repositório; seção do banco reescrita para o `tables.sql` completo; endpoints de estoque e histórico atualizados; reenvio automático de SMS removido da descrição, pois não existe nesta versão.
+- `frontend/README.md`: pendências da integração atualizadas (exclusão de medicamento e desconto de estoque já tratados no back-end; lembretes por SMS; ausência de tela de login).
+- `docs/proposta.md`, `docs/diagramas.md` e `docs/prototipo.md`: lembretes por SMS (Twilio) como implementados no back-end, WhatsApp, notificações e agendas como planejados, desconto automático de estoque, modelo de dados com as tabelas de lembretes e `stock_limit`.
+- `docs/privacidade.md`: lembretes por SMS e Twilio, registro de envios, resolvidas as pendências marcadas, revisão de 28/11/2026.
+- `ACCESSIBILITY.md`, `COMPONENTS.md`, `SECURITY.md`, `SUPPORT.md` e `UI-UX.md`: lembretes por SMS no lugar do WhatsApp e tipografia secundária definida.
+
 ## [2026-11-27]
 
 ### Adicionado
-- Notificações por SMS implementadas.
+- Lembretes de dose e de estoque baixo por SMS (Twilio) no back-end, com consentimento próprio, rotas `/api/reminders` e agendador.
 
 ## [2026-11-12]
 
