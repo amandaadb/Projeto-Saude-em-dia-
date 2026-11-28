@@ -10,7 +10,7 @@ As imagens abaixo mostram o **protótipo visual** do MedControl, feito para defi
 
 | Tela do protótipo | Situação | Tela no app implementado |
 | :--- | :--- | :--- |
-| Login e cadastro | MVP | **[CONFIRMAR]** |
+| Login e cadastro | MVP | Não implementada (o app não tem tela de login nem de cadastro) |
 | Início | MVP | Aba **Hoje** |
 | Resumo do dia | MVP | Resumo no topo da aba **Hoje** |
 | Menu principal | MVP | Barra de abas |
