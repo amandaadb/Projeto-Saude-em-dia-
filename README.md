@@ -12,34 +12,35 @@ Documentação relacionada: [Proposta](./docs/proposta.md) · [Diagramas](./docs
 
 ## Situação do projeto
 
-O projeto é acadêmico e está em desenvolvimento. O back-end e o front-end existem, mas **ainda não estão integrados**: o aplicativo funciona com dados de teste (`frontend/src/mocks/`).
+O projeto é acadêmico. A **primeira entrega** inclui um back-end completo e um aplicativo com todas as telas do MVP. Os dois **ainda não estão integrados**: o aplicativo funciona com dados de teste (`frontend/src/mocks/`), e a integração com a API é a principal melhoria planejada para as próximas versões.
 
 | Funcionalidade | Back-end | Front-end | Integrado |
 | :--- | :--- | :--- | :--- |
-| Cadastro, login e perfil | Sim | Perfil e conta em Ajustes; tela de login **[CONFIRMAR]** | Não |
+| Cadastro, login e perfil | Sim | Perfil e conta em Ajustes; **não há tela de login nem de cadastro** | Não |
 | Medicamentos (cadastrar, editar, excluir) | Sim | Sim | Não |
 | Horários dos medicamentos (rotinas) | Sim | Sim | Não |
 | Registro de dose (tomei / não tomei) e histórico | Sim | Sim | Não |
-| Estoque | Campo no banco | Ajuste manual (+/-) e selo de estoque baixo | Não |
-| Lembretes por WhatsApp | Não | Não (o interruptor em Ajustes ainda não tem efeito) | Não |
+| Estoque | Sim (limite por medicamento e desconto automático ao registrar dose tomada) | Ajuste manual (+/-) e selo de estoque baixo (limite fixo de 5) | Não |
+| Lembretes por SMS (dose e estoque baixo) | Sim (Twilio, com consentimento próprio) | Não (o interruptor em Ajustes ainda não tem efeito) | Não |
+| Lembretes por WhatsApp | Não | Não | Não |
 | Notificações do celular | Não | Não | Não |
 | Integração com Google Agenda e calendário do celular | Não | Não | Não |
 
 Observações importantes:
 
-- O estoque **não é descontado automaticamente** ao registrar uma dose;
-- O limite de "estoque baixo" é fixo em 5 unidades no app;
-- Os lembretes estão no roadmap e **não funcionam** na versão atual. O canal inicial será o **WhatsApp** (enviado pelo servidor); depois virão as notificações do celular e a integração com agendas;
+- No **back-end**, o estoque é descontado automaticamente ao registrar uma dose como tomada e cada medicamento tem o próprio limite de estoque baixo. No **aplicativo** (dados de teste), o estoque só muda pelos botões de + e -, e o limite é fixo em 5 unidades;
+- Os lembretes por **SMS** estão implementados no back-end (Twilio). Eles dependem de configuração do servidor e de uma conta Twilio, e a ativação é feita pela API (`PUT /api/reminders`), porque o aplicativo ainda não tem tela para isso. Veja [backend/README.md](./backend/README.md);
+- Os lembretes por WhatsApp, as notificações do celular e a integração com agendas estão no roadmap e **não existem** na versão atual;
 - Telas de Consultas e receitas, Recompensas e Modo Cuidador estão fora do MVP.
 
 ## Tecnologias
 
 | Camada | Tecnologias |
 | :--- | :--- |
-| Front-end | React Native, Expo (SDK 57), Expo Router, TypeScript |
+| Front-end | React Native, Expo (SDK 58), Expo Router, TypeScript |
 | Back-end | Python, FastAPI, autenticação JWT, bcrypt |
 | Banco de dados | Supabase (PostgreSQL) |
-| Lembretes (planejado) | Provedor de WhatsApp (a definir), notificações do celular e Google Agenda |
+| Lembretes | SMS via Twilio (implementado no back-end); notificações do celular, WhatsApp e Google Agenda (planejados) |
 
 ## Estrutura do repositório
 
@@ -47,7 +48,7 @@ Observações importantes:
 .
 ├── backend/      API em FastAPI e script do banco (tables.sql)
 ├── frontend/     Aplicativo React Native + Expo
-├── docs/         Proposta, diagramas, protótipo e privacidade
+├── docs/         Proposta, diagramas, protótipo, privacidade e documentação do projeto de extensão (PDF)
 ├── .github/      Modelos de issue e de Pull Request
 └── *.md          Documentos do projeto (acessibilidade, UI/UX etc.)
 ```
@@ -129,18 +130,20 @@ O aplicativo implementado tem quatro abas e um formulário:
 
 Abaixo, uma prévia do **protótipo visual**, que pode diferir do app implementado. Todas as telas, em tamanho maior, estão em [docs/prototipo.md](./docs/prototipo.md).
 
-<!-- manter aqui as duas tabelas de imagens atuais da seção "Telas do aplicativo" -->
+> As imagens do protótipo estão reunidas em [docs/prototipo.md](./docs/prototipo.md).
 
 ## Melhorias futuras (roadmap)
 
 O **MedControl** foi desenvolvido para facilitar a organização de medicamentos e o acompanhamento de tratamentos contínuos. Nas próximas versões, planejamos ampliar suas funcionalidades, acessibilidade, segurança e praticidade, com foco em **suporte familiar**, **automação** e **facilidade de uso**.
 
 - [ ] **Integração do app com a API:** trocar os dados de teste pelas chamadas reais.
+- [ ] **Telas de login e cadastro** no aplicativo, com aceite da política de privacidade.
+- [ ] **Tela de lembretes por SMS no aplicativo:** informar o número, dar o consentimento e desativar (o back-end já está pronto).
 - [ ] **Lembretes de dose por WhatsApp:** mensagem no horário da dose, com consentimento próprio e opção de desativar.
 - [ ] **Notificações do celular:** avisos gerados pelo aparelho, com opção de vibração e de adiar.
 - [ ] **Integração com Google Agenda e calendário do celular:** criar os horários dos medicamentos na agenda, mediante autorização.
-- [ ] **Alertas inteligentes:** aviso de doses atrasadas e de estoque baixo pelos canais acima.
-- [ ] **Desconto automático de estoque** ao registrar uma dose, com limite de alerta configurável.
+- [ ] **Alertas inteligentes:** aviso de doses atrasadas pelos canais acima.
+- [ ] **Desconto automático de estoque no aplicativo**, no mesmo comportamento do back-end, com limite de alerta configurável pela tela.
 - [ ] **Modo Cuidador:** vínculo entre contas, sempre mediante autorização do usuário.
 - [ ] **Gestão de consultas e receitas:** registro, com lembretes de retorno e renovação.
 - [ ] **Cadastro facilitado de medicamentos:** código de barras, QR Code ou OCR.
