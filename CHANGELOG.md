@@ -2,6 +2,22 @@
 
 > Registro das mudanças notáveis do projeto, seguindo o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
+## [2026-11-27]
+
+### Adicionado
+- Notificações por SMS implementadas.
+
+## [2026-11-12]
+
+### Adicionado
+- Documentação completa do projeto.
+
+## [2026-11-05]
+
+### Adicionado
+- Script de validação de entrada no front-end, que aceita somente números e bloqueia letras, caracteres especiais e símbolos.
+- Limite máximo de dígitos permitidos no campo.
+
 ## [2026-10-30]
 
 ### Alterado
