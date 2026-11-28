@@ -6,7 +6,7 @@ A fonte do modelo de dados é o `backend/tables.sql`. Se o banco mudar, atualize
 
 ## Arquitetura
 
-Situação atual: o app usa dados de teste e ainda não chama a API.
+Situação atual: o app usa dados de teste e ainda não chama a API. O back-end já envia lembretes por SMS pela Twilio.
 
 ```mermaid
 flowchart LR
@@ -15,13 +15,14 @@ flowchart LR
     S -.->|"próxima etapa"| C["Cliente da API<br/>(services/api.ts)"]
     C -.->|"HTTP + JWT"| B["API FastAPI"]
     B --> D[("Supabase<br/>PostgreSQL")]
-    B -.->|"planejado: lembretes"| W["Provedor de WhatsApp"]
-    W -.-> U(["WhatsApp do usuário"])
+    B -->|"lembretes por SMS"| W["Twilio"]
+    W --> U(["SMS do usuário"])
+    B -.->|"planejado: WhatsApp"| WA["Provedor de WhatsApp"]
     B -.->|"planejado: agenda"| G["Google Agenda"]
     S -.->|"planejado"| N["Notificações e calendário do celular"]
 ```
 
-As linhas tracejadas ainda **não estão ligadas**. Os lembretes por WhatsApp partem do servidor; as notificações e o calendário do celular são tratados no próprio aparelho.
+As linhas tracejadas ainda **não estão ligadas**. Os lembretes por SMS partem do servidor e já funcionam no back-end; o WhatsApp e a agenda são planejados, e as notificações e o calendário do celular serão tratados no próprio aparelho.
 
 ## Casos de uso
 
@@ -52,7 +53,7 @@ flowchart LR
 
 ## Fluxograma: cadastro e login
 
-Fluxo do back-end. A tela de login do app precisa ser confirmada.
+Fluxo do back-end. O aplicativo ainda **não tem tela de login nem de cadastro**; elas fazem parte das melhorias futuras.
 
 ```mermaid
 flowchart TD
@@ -98,7 +99,7 @@ flowchart TD
     G --> H
 ```
 
-O registro **não desconta o estoque**. O estoque só muda quando a pessoa usa os botões de + e - em Medicamentos. Os lembretes (WhatsApp, notificações do celular e agendas) ainda não existem.
+No aplicativo atual (dados de teste), o registro **não desconta o estoque**: ele só muda pelos botões de + e - em Medicamentos. No back-end, registrar uma dose como **tomada** desconta o estoque automaticamente. Os lembretes por SMS existem apenas no back-end; WhatsApp, notificações do celular e agendas ainda não existem.
 
 ## Fluxograma: gestão de medicamentos
 
@@ -156,7 +157,7 @@ sequenceDiagram
     App->>API: POST /api/history (routine_id, fl_taken)
     API->>DB: Confere se a rotina é do usuário
     alt Rotina encontrada
-        API->>DB: Grava no histórico
+        API->>DB: Grava no histórico e, se tomada, desconta o estoque
         API-->>App: Registro criado
         App-->>U: Dose passa a Tomada ou Não tomada
     else Rotina não encontrada
@@ -165,35 +166,38 @@ sequenceDiagram
     end
 ```
 
-## Diagrama de sequência: lembrete por WhatsApp (planejado)
+## Diagrama de sequência: lembrete por SMS
 
-Ainda **não implementado**. Mostra o fluxo previsto quando o envio for criado.
+Implementado no back-end (`reminders.py`). O agendador roda a cada minuto quando `REMINDERS_ENABLED=True`.
 
 ```mermaid
 sequenceDiagram
     participant AG as Agendador (servidor)
     participant API as API FastAPI
     participant DB as Supabase
-    participant WA as Provedor de WhatsApp
+    participant TW as Twilio
     actor U as Usuário
 
     AG->>API: Verifica rotinas que vencem agora
     API->>DB: Busca rotinas ativas de usuários com lembrete ativado
-    DB-->>API: Rotinas e números de WhatsApp
-    loop Para cada dose no horário
-        API->>WA: Envia mensagem genérica ao número
-        WA-->>U: "Está na hora do seu medicamento"
-        WA-->>API: Confirmação de envio ou erro
+    DB-->>API: Rotinas e números de telefone
+    loop Para cada dose no horário (até 15 minutos de atraso)
+        API->>DB: Reserva a ocorrência (evita envio duplicado)
+        API->>DB: Confere de novo o consentimento
+        API->>TW: Envia mensagem genérica ao número
+        TW-->>API: Aceita (identificador) ou erro
+        API->>DB: Registra a situação da tentativa
+        TW-->>U: "MedControl: voce tem um lembrete..."
     end
     U->>API: Registra "Tomei" ou "Não tomei" no app
     API->>DB: Grava no histórico
 ```
 
-O lembrete **não registra** a dose: quem registra é a pessoa, no app. A mensagem não cita o nome do medicamento (veja [privacidade.md](./privacidade.md)).
+O lembrete **não registra** a dose: quem registra é a pessoa, no app. A mensagem não cita o nome do medicamento (veja [privacidade.md](./privacidade.md)). O mesmo fluxo vale para o aviso de estoque baixo, que é reservado uma vez por ciclo. "Aceita" significa que a Twilio recebeu o pedido, e não que o SMS foi entregue.
 
 ## Modelo entidade-relacionamento
 
-Conforme `tables.sql`. As tabelas `users`, `medicines` e `routines` usam exclusão lógica (`fl_active`); `history` não tem esse campo.
+Conforme `tables.sql`. As tabelas `users`, `medicines` e `routines` usam exclusão lógica (`fl_active`); `history` não tem esse campo. As tabelas de lembretes (`reminder_preferences`, `reminder_attempts` e `reminder_stock_cycles`) ficam no mesmo script.
 
 ```mermaid
 erDiagram
@@ -202,6 +206,9 @@ erDiagram
     USERS ||--o{ HISTORY : possui
     MEDICINES ||--o{ ROUTINES : "tem horários"
     ROUTINES ||--o{ HISTORY : "gera registros"
+    USERS ||--o| REMINDER_PREFERENCES : "tem"
+    USERS ||--o{ REMINDER_ATTEMPTS : "recebe"
+    MEDICINES ||--o| REMINDER_STOCK_CYCLES : "controla"
 
     USERS {
         uuid id PK
@@ -230,6 +237,8 @@ erDiagram
         text usage_instructions
         int stock
         text description
+        int stock_limit
+        boolean notification_enabled
         boolean fl_active
         timestamptz dt_created
         timestamptz dt_updated
@@ -254,8 +263,32 @@ erDiagram
         boolean fl_taken
         timestamptz dt_created
     }
+
+    REMINDER_PREFERENCES {
+        uuid user_id PK
+        boolean enabled
+        text channel
+        text phone
+        timestamptz consent_at
+    }
+
+    REMINDER_ATTEMPTS {
+        uuid id PK
+        uuid user_id FK
+        text event_key UK
+        text kind
+        text status
+        text provider_id
+        timestamptz dt_created
+        timestamptz dt_updated
+    }
+
+    REMINDER_STOCK_CYCLES {
+        uuid medicine_id PK
+        uuid cycle_id
+    }
 ```
 
-Restrições do banco: `quantity > 0`, `stock >= 0` e `users.email` único.
+Restrições do banco: `quantity > 0`, `stock >= 0`, `stock_limit >= 0`, `users.email` único e telefone dos lembretes em formato internacional (E.164).
 
-> Os diagramas representam o escopo do MVP. O modo cuidador, as consultas e receitas, as recompensas, os lembretes (WhatsApp e notificações do celular) e a integração com agendas serão adicionados quando forem desenvolvidos. O diagrama de lembrete por WhatsApp acima é uma previsão.
+> Os diagramas representam o escopo do MVP e os lembretes por SMS. O modo cuidador, as consultas e receitas, as recompensas, os lembretes por WhatsApp e as notificações do celular, e a integração com agendas serão adicionados quando forem desenvolvidos.

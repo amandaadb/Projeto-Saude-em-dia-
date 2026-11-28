@@ -6,23 +6,13 @@ Documentação relacionada: [Leia-me principal](../README.md) · [Front-end](../
 
 ---
 
-## ✨ NOVIDADES (Outubro 2026)
+## O que o back-end faz
 
-Foram implementados **6 ajustes importantes**:
-
-1. ✅ **Campo de limite de estoque** (`stock_limit`) - Customizável por medicamento
-2. ✅ **Controle de notificações** (`notification_enabled`) - Habilitar/desabilitar alertas
-3. ✅ **Desconto automático de estoque** - Quando registra dose (`fl_taken: true`)
-4. ✅ **Desativação de rotinas** - Ao deletar medicamento, rotinas são desativadas
-5. ✅ **Validação de números** - Campos numéricos não aceitam valores inválidos
-6. ✅ **Documentação melhorada** - Código com comentários explicativos
-
-📚 **Documentação completa:**
-- [`ANALISE_BACKEND.md`](./ANALISE_BACKEND.md) - Análise técnica completa
-- [`ENDPOINTS_ATUALIZADOS.md`](./ENDPOINTS_ATUALIZADOS.md) - Todos os endpoints
-- [`MIGRATION_GUIDE.md`](./MIGRATION_GUIDE.md) - Passo a passo da migração do banco
-- [`RESUMO_AJUSTES.md`](./RESUMO_AJUSTES.md) - Resumo visual dos ajustes
-- [`TESTE_APIS.sh`](./TESTE_APIS.sh) - Script para testar todas as APIs
+- Cadastro, login (JWT com validade de 7 dias), consulta, atualização e desativação da conta;
+- Medicamentos, com **limite de estoque** por medicamento (`stock_limit`) e controle do alerta de estoque (`notification_enabled`);
+- Horários (rotinas) de cada medicamento. Ao excluir um medicamento, as rotinas dele também são **desativadas**;
+- Histórico de doses. Ao registrar uma dose como **tomada**, o estoque é **descontado automaticamente**;
+- Lembretes de dose e de estoque baixo por **SMS** (Twilio), com consentimento próprio.
 
 ---
 
@@ -94,9 +84,8 @@ backend/
 ├── config.py         lê as variáveis de ambiente
 ├── database.py       funções de acesso ao Supabase
 ├── models.py         modelos de entrada e saída (Pydantic)
-├── routes/           auth, medicines, routines e history
-├── tables.sql        script de criação das tabelas
-├── migration_sms_reliability.sql  migração de retentativas e histórico
+├── routes/           auth, medicines, routines, history e reminders
+├── tables.sql        script do banco: tabelas, gatilhos, índices e funções
 ├── reminders.py      agendador e integração com Twilio
 └── requirements.txt  dependências
 ```
@@ -124,7 +113,8 @@ Todos os endpoints, exceto cadastro, login e as rotas `/` e `/health`, exigem o 
 | POST | `` | Cadastra (recusa nome e dosagem repetidos) |
 | GET | `/{id}` | Busca um medicamento |
 | PUT | `/{id}` | Atualiza um medicamento |
-| DELETE | `/{id}` | Desativa o medicamento (exclusão lógica) |
+| PATCH | `/{id}/stock-limit` | Altera o limite de estoque baixo (`stock_limit`, valor maior ou igual a zero) |
+| DELETE | `/{id}` | Desativa o medicamento e as rotinas dele (exclusão lógica) |
 
 ### Rotinas, ou horários (`/api/routines`)
 
@@ -141,7 +131,7 @@ Todos os endpoints, exceto cadastro, login e as rotas `/` e `/health`, exigem o 
 | Método | Rota | Descrição |
 | :--- | :--- | :--- |
 | GET | `` | Lista o histórico do usuário, do mais recente ao mais antigo |
-| POST | `` | Registra se a dose foi tomada (`routine_id`, `fl_taken`, `dt_hour` opcional) |
+| POST | `` | Registra se a dose foi tomada (`routine_id`, `fl_taken`, `dt_hour` opcional). Se `fl_taken` for verdadeiro, o estoque do medicamento é descontado automaticamente |
 | GET | `/{id}` | Busca um registro |
 
 ### Preferências de lembretes (`/api/reminders`)
@@ -170,9 +160,9 @@ Códigos de erro comuns: `400` (dado duplicado), `401` (token ausente, inválido
 
 ## Banco de dados
 
-Pare a API antes de alterar o banco. Para um banco novo, execute `tables.sql` e depois `migration_sms_reliability.sql` no editor SQL do Supabase. Para um banco existente que já tenha as tabelas e funções de lembretes de `tables.sql`, execute apenas `migration_sms_reliability.sql`. Faça backup antes e aplique a migração **uma única vez**, antes de reiniciar a API com a nova versão. Se as tabelas de lembretes ainda não existirem em um banco existente, primeiro aplique somente a seção de lembretes de `tables.sql` (a partir de `CREATE TABLE public.reminder_preferences`), não o arquivo inteiro.
+Para criar o banco, abra o editor SQL do Supabase e execute o arquivo `tables.sql` **inteiro**, uma única vez. Ele cria as tabelas, os gatilhos, os índices e as funções usadas pela API, incluindo `record_dose_history` (registra a dose e desconta o estoque na mesma transação) e as funções de reserva dos lembretes. Faça backup antes de alterar um banco que já tenha dados.
 
-A migração adiciona o contador de tentativas, substitui as funções de reserva e cria `record_dose_history`. Sem ela, o registro de histórico e os lembretes da nova versão não funcionarão corretamente.
+Tabelas principais: `users`, `medicines`, `routines` e `history`. Os lembretes usam `reminder_preferences` (número, canal e consentimento), `reminder_attempts` (registro de cada envio) e `reminder_stock_cycles` (controle do alerta de estoque). O modelo completo está em [docs/diagramas.md](../docs/diagramas.md).
 
 Regras do banco que o front-end também precisa respeitar:
 
@@ -192,11 +182,11 @@ Os textos genéricos de dose e estoque ficam no dicionário `TEXTS` em `reminder
 
 O agendador verifica na inicialização e a cada minuto com o fuso `America/Sao_Paulo`; os segundos da rotina são ignorados. Ele procura doses vencidas há até 15 minutos, inclusive do dia anterior; doses mais antigas não são enviadas. Em `days_of_week`, use `Todos` ou `seg,ter,qua,qui,sex,sab,dom` (apenas os dias desejados). Valores antigos fora desse formato são ignorados com erro nos logs e devem ser corrigidos. Para doses, a rotina, o medicamento e a conta devem estar ativos; para estoque também é respeitado `notification_enabled`, que controla apenas o alerta de estoque. Falhas de banco de um usuário são registradas e não interrompem os demais.
 
-Uma reserva no banco evita que duas instâncias enviem a mesma ocorrência. Os registros em `reminder_attempts` têm `attempt_count` e os estados `claimed` (reservada), `accepted` (Twilio aceitou, não significa entregue), `failed` (Twilio recusou), `unknown` (erro de comunicação, HTTP 408, 409 ou 5xx) e `cancelled` (preferência mudou).
+Uma reserva no banco evita que duas instâncias enviem a mesma ocorrência. Os registros em `reminder_attempts` têm os estados `claimed` (reservada), `accepted` (Twilio aceitou, não significa entregue), `failed` (Twilio recusou), `unknown` (erro de comunicação, HTTP 408, 409 ou 5xx) e `cancelled` (preferência mudou).
 
-Uma recusa confirmada é repetida até **três vezes**, com intervalo mínimo de cinco minutos, além da tentativa inicial. As doses só são repetidas dentro da janela de 15 minutos; assim, podem ter menos de três retentativas. Cancelamentos podem ser reavaliados se a preferência for ativada novamente. Quando o limite de tentativas de estoque é atingido, esse alerta só é rearmado quando o estoque ultrapassa o limite. `unknown` e `claimed` não são repetidos automaticamente, pois podem já ter sido enviados; investigue antes de qualquer reenvio.
+Nesta versão **não há reenvio automático**: uma tentativa `failed`, `unknown` ou `cancelled` não é repetida. `unknown` e `claimed` podem já ter sido enviadas, então investigue nos logs antes de qualquer reenvio manual. O alerta de estoque é reservado uma vez por ciclo e só é rearmado quando o estoque passa acima do limite.
 
-**Limitações importantes:** a API precisa ficar ligada para enviar; doses com mais de 15 minutos de atraso não são recuperadas. Processamento lento ou falhas prolongadas também podem ultrapassar essa janela. A verificação de consentimento acontece imediatamente antes do envio, mas não consegue cancelar uma chamada que já iniciou. Não há webhook para acompanhar entrega ou processar respostas de cancelamento. Para uso real, configure monitoramento e um agendador/processador persistente, avalie privacidade e custos e atualize a política de privacidade antes de ativar o serviço. O front-end ainda não está integrado.
+**Limitações importantes:** a API precisa ficar ligada para enviar; doses com mais de 15 minutos de atraso não são recuperadas. Processamento lento ou falhas prolongadas também podem ultrapassar essa janela. A verificação de consentimento acontece imediatamente antes do envio, mas não consegue cancelar uma chamada que já iniciou. Não há webhook para acompanhar entrega ou processar respostas de cancelamento. Para uso real, configure monitoramento e um agendador/processador persistente, avalie privacidade e custos e revise a [política de privacidade](../docs/privacidade.md) antes de ativar o serviço. O front-end ainda não está integrado e não tem tela para ativar os lembretes: a ativação é feita pela API (`PUT /api/reminders`).
 
 Referências: [SMS de teste na Twilio](https://www.twilio.com/docs/usage/trials/try-out-sms) · [Política de privacidade](../docs/privacidade.md).
 

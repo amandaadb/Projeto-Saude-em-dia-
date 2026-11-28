@@ -33,17 +33,17 @@ Por exemplo:
 
 - Acesso aos dados de outra pessoa usuária;
 - Contorno da autenticação ou do controle de acesso;
-- Exposição de segredos (chaves do Supabase, segredo do JWT, senhas);
+- Exposição de segredos (chaves do Supabase, segredo do JWT, credenciais da Twilio, senhas);
 - Falhas que permitam alterar ou apagar dados de outras pessoas;
 - Dados de saúde enviados ou guardados sem proteção;
-- Envio de lembretes para o número de WhatsApp errado ou de outra pessoa;
-- Exposição dos tokens dos provedores de WhatsApp ou do Google.
+- Envio de lembretes por SMS para o número errado ou de outra pessoa;
+- Exposição das credenciais da Twilio ou, no futuro, dos tokens dos provedores de WhatsApp e do Google.
 
 Não são consideradas vulnerabilidades: problemas de acessibilidade (veja [ACCESSIBILITY.md](./ACCESSIBILITY.md)), bugs sem impacto de segurança (use o modelo de bug) e relatos sobre dados de teste do app.
 
 ## Se você encontrou um segredo no repositório
 
-Avise a equipe imediatamente pelos canais acima. Os segredos afetados (chaves do Supabase e segredo do JWT) devem ser **trocados**, mesmo que o arquivo já tenha sido removido, porque o histórico do Git continua guardando o conteúdo.
+Avise a equipe imediatamente pelos canais acima. Os segredos afetados (chaves do Supabase, segredo do JWT e credenciais da Twilio) devem ser **trocados**, mesmo que o arquivo já tenha sido removido, porque o histórico do Git continua guardando o conteúdo.
 
 ### O que esperar?
 

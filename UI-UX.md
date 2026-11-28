@@ -58,7 +58,7 @@ Fonte principal: **Inter**. Fonte secundária: **Nunito Sans**. No Android, a fo
 | Subtítulo | Inter SemiBold | 18 | Nome do medicamento, seções |
 | Corpo | Inter Regular | 16 | Texto corrido, campos, botões |
 | Legenda | Inter Medium | 14 | Informação complementar |
-| Secundária | Nunito Sans Regular | A definir | Textos de apoio |
+| Secundária | Nunito Sans Regular | 16 (recomendado; ainda não há estilo no tema) | Textos de apoio |
 
 Regras de uso:
 
