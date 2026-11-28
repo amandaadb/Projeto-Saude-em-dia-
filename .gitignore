@@ -1,7 +1,6 @@
 # ===== Segredos e variáveis de ambiente =====
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 *.p8
