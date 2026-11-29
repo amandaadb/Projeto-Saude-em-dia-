@@ -6,3 +6,6 @@ contact_links:
   - name: Dúvidas sobre dados e privacidade
     url: https://github.com/amandaadb/Projeto-Saude-em-dia-/blob/main/docs/privacidade.md
     about: Veja como tratamos os dados e como exercer seus direitos.
+  - name: Dúvidas e ajuda geral
+    url: https://github.com/amandaadb/Projeto-Saude-em-dia-/blob/main/SUPPORT.md
+    about: Veja onde tirar dúvidas, pedir ajuda ou parar de receber lembretes.
