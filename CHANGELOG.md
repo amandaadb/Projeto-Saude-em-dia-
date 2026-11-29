@@ -11,6 +11,10 @@
 - `docs/proposta.md`, `docs/diagramas.md` e `docs/prototipo.md`: lembretes por SMS (Twilio) como implementados no back-end, WhatsApp, notificações e agendas como planejados, desconto automático de estoque, modelo de dados com as tabelas de lembretes e `stock_limit`.
 - `docs/privacidade.md`: lembretes por SMS e Twilio, registro de envios, resolvidas as pendências marcadas, revisão de 28/11/2026.
 - `ACCESSIBILITY.md`, `COMPONENTS.md`, `SECURITY.md`, `SUPPORT.md` e `UI-UX.md`: lembretes por SMS no lugar do WhatsApp e tipografia secundária definida.
+- `.github/PULL_REQUEST_TEMPLATE.md`: adicionados título padrão, issue relacionada, parte afetada, tipo `chore`, seção de privacidade, passos do banco (`tables.sql`, `models.py`, `types/api.ts`) e checklist do back-end e das credenciais da Twilio.
+- `.github/ISSUE_TEMPLATE/`: modelos de bug, acessibilidade e sugestão reorganizados, com parte afetada, ambiente (Expo Go e API), aviso sobre os dados de teste e sobre dados reais; links relativos trocados por links absolutos; corrigido o nome da seção do roadmap.
+- `.github/ISSUE_TEMPLATE/config.yml`: adicionado o link para o `SUPPORT.md`.
+- Wiki: `Home` com a situação do projeto e o PDF do projeto de extensão; barra lateral com o link do repositório e do roadmap; rodapé com o link de privacidade.
 
 ## [2026-11-27]
 
