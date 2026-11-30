@@ -16,14 +16,13 @@ import { History, Medicine, Routine } from '../types/api';
 export const MAX_STOCK = 999;
 export const MAX_DOSE_QUANTITY = 20;
 
-// ⚠️ O banco não tem campo de limite de estoque. Valor provisório no front.
-// O liga/desliga do aviso por remédio é `stock_alert` (types/api.ts), também ainda sem coluna no back.
+// Limite padrão do aviso (o mesmo padrão do back: stock_limit = 5)
 export const LOW_STOCK_THRESHOLD = 5;
 
 // Regra do ⚠️ — usada em Hoje e em Medicamentos, para as duas abas sempre concordarem.
-// `!== false`: remédio sem o campo (o back ainda não devolve) continua avisando, como antes.
-export const isLowStock = (m: Pick<Medicine, 'stock' | 'stock_alert'>) =>
-  m.stock_alert !== false && m.stock <= LOW_STOCK_THRESHOLD;
+// Campos do back: notification_enabled (liga/desliga) e stock_limit (o limite).
+export const isLowStock = (m: Pick<Medicine, 'stock' | 'stock_limit' | 'notification_enabled'>) =>
+  m.notification_enabled !== false && m.stock <= (m.stock_limit ?? LOW_STOCK_THRESHOLD);
 
 export type TodayDose = {
   routineId: string;
