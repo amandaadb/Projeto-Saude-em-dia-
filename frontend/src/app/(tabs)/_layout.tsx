@@ -10,7 +10,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 const tab = (title: string, icon: IconName) => ({
   title,
   tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => (
-    <Ionicons name={icon} size={size} color={color} />
+    <Ionicons name={icon} size={size} color={color as string} />
   ),
 });
 

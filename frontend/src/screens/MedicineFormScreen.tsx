@@ -3,6 +3,7 @@
 // Campos = exatamente os de MedicineCreate (backend/models.py)
 // + lista de horários, que vira uma rotina por horário.
 import { useState } from 'react';
+import { errorMessage, notify } from '../utils/notify';
 import { ScrollView, View, Text, Pressable, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { colors, palette, radius, spacing, typography } from '../theme';
 import { AppInput } from '../components/AppInput';
@@ -28,7 +29,7 @@ export function MedicineFormScreen({ medicineId, onDone }: Props) {
   const [quantity, setQuantity] = useState(String(editing?.quantity ?? 1));
   const [stock, setStock] = useState(String(editing?.stock ?? 0));
   // Aviso de estoque baixo: ligado por padrão (e para remédios sem o campo ainda)
-  const [stockAlert, setStockAlert] = useState(editing?.stock_alert ?? true);
+  const [stockAlert, setStockAlert] = useState(editing?.notification_enabled ?? true);
   const [usageType, setUsageType] = useState(editing?.usage_type ?? '');
   const [instructions, setInstructions] = useState(editing?.usage_instructions ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
@@ -61,8 +62,10 @@ export function MedicineFormScreen({ medicineId, onDone }: Props) {
     return Object.keys(e).length === 0;
   }
 
-  function save() {
-    if (!validate()) return;
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (!validate() || saving) return;
 
     // O back recusa nome + dosagem repetidos (400 "Medicamento já existe.")
     const duplicate = medicines.some(
@@ -75,21 +78,32 @@ export function MedicineFormScreen({ medicineId, onDone }: Props) {
       dosage: dosage.trim(),
       quantity: Number(quantity),
       stock: Number(stock),
-      stock_alert: stockAlert,
+      notification_enabled: stockAlert,
+      stock_limit: editing?.stock_limit ?? LOW_STOCK_THRESHOLD,
       usage_type: emptyToNull(usageType),
       usage_instructions: emptyToNull(instructions),
       description: emptyToNull(description),
     };
-    if (editing) updateMedicine(editing.id, input, times);
-    else createMedicine(input, times);
-    onDone();
+    setSaving(true);
+    try {
+      if (editing) await updateMedicine(editing.id, input, times);
+      else await createMedicine(input, times);
+      onDone();
+    } catch (e) {
+      notify('Não foi possível salvar', errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
   }
 
   function confirmDelete() {
     if (!editing) return;
     Alert.alert('Excluir medicamento?', `${editing.name} e seus horários deixarão de aparecer.`, [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Excluir', style: 'destructive', onPress: () => { deleteMedicine(editing.id); onDone(); } },
+      { text: 'Excluir', style: 'destructive', onPress: async () => {
+        try { await deleteMedicine(editing.id); onDone(); }
+        catch (e) { notify('Não foi possível excluir', errorMessage(e)); }
+      } },
     ]);
   }
 
@@ -145,7 +159,7 @@ export function MedicineFormScreen({ medicineId, onDone }: Props) {
         </Section>
 
         <View style={{ gap: spacing.sm }}>
-          <AppButton title={editing ? 'Salvar alterações' : 'Cadastrar'} onPress={save} />
+          <AppButton title={saving ? 'Salvando...' : editing ? 'Salvar alterações' : 'Cadastrar'} onPress={save} disabled={saving} />
           {editing && <AppButton title="Excluir medicamento" variant="danger" onPress={confirmDelete} />}
         </View>
       </ScrollView>

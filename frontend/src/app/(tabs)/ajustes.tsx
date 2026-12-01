@@ -1,8 +1,8 @@
-import { Alert } from 'react-native';
 import { SettingsScreen } from '../../screens/SettingsScreen';
+import { useMedStore } from '../../store/MedStore';
 
 export default function AjustesTab() {
-  // Login/cadastro não estão no escopo desta semana.
-  // Na integração: apagar o token salvo e router.replace('/login').
-  return <SettingsScreen onLogout={() => Alert.alert('Sair', 'Fluxo de login ainda não implementado.')} />;
+  // Sair: apaga o token e volta para a tela de login (no modo API)
+  const { logout } = useMedStore();
+  return <SettingsScreen onLogout={logout} />;
 }

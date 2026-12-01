@@ -9,6 +9,7 @@ import { AppInput } from '../components/AppInput';
 import { AppButton } from '../components/AppButton';
 import { SwitchRow } from '../components/SwitchRow';
 import { useMedStore } from '../store/MedStore';
+import { errorMessage, notify } from '../utils/notify';
 import { brDateToIso, emptyToNull, isoToBrDate } from '../utils/format';
 
 type Props = {
@@ -34,7 +35,7 @@ export function SettingsScreen({ onLogout }: Props) {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  function saveProfile() {
+  async function saveProfile() {
     const iso = brDateToIso(birth);
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = 'Informe o nome';
@@ -42,7 +43,8 @@ export function SettingsScreen({ onLogout }: Props) {
     setErrors(e);
     if (Object.keys(e).length) return;
 
-    updateUser({
+    try {
+      await updateUser({
       name: name.trim(),
       dt_birth: iso!,
       blood_type: emptyToNull(bloodType),
@@ -50,11 +52,14 @@ export function SettingsScreen({ onLogout }: Props) {
       chronic_conditions: emptyToNull(conditions),
       emergency_contact_name: emptyToNull(emergencyName),
       emergency_contact_phone: emptyToNull(emergencyPhone),
-    });
-    Alert.alert('Perfil atualizado ✅');
+      });
+      notify('Perfil atualizado ✅');
+    } catch (e) {
+      notify('Perfil não atualizado', errorMessage(e));
+    }
   }
 
-  function saveAccount() {
+  async function saveAccount() {
     const e: Record<string, string> = {};
     if (!/^\S+@\S+\.\S+$/.test(email)) e.email = 'E-mail inválido';
     if (!phone.trim()) e.phone = 'Informe o telefone';
@@ -64,9 +69,13 @@ export function SettingsScreen({ onLogout }: Props) {
 
     // Na API: PUT /api/auth/me { email, phone, password? } — senha só se preenchida.
     // No mock a senha não é guardada (a API nunca devolve senha).
-    updateUser({ email: email.trim(), phone: phone.trim() });
-    setPassword('');
-    Alert.alert('Conta atualizada ✅');
+    try {
+      await updateUser({ email: email.trim(), phone: phone.trim(), ...(password ? { password } : {}) });
+      setPassword('');
+      notify('Conta atualizada ✅');
+    } catch (e) {
+      notify('Conta não atualizada', errorMessage(e));
+    }
   }
 
   function confirmDeleteAccount() {

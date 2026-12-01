@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MedControl",
-    "slug": "medcontrol",
+    "slug": "projeto-saude-em-dia",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -37,6 +37,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "902a2081-8455-4bb2-b719-825e1e4ab552"
+      }
+    },
+    "owner": "mrsdanielars-team"
   }
 }
