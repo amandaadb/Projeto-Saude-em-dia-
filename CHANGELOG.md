@@ -2,6 +2,11 @@
 
 > Registro das mudanças notáveis do projeto, seguindo o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
+## [2026-12-04]
+
+### Alterado
+- `backend/README.md`: removida a frase que dizia que o front-end não estava integrado.
+
 ## [2026-12-03]
 
 ### Adicionado
