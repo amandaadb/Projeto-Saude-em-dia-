@@ -2,6 +2,31 @@
 
 > Registro das mudanças notáveis do projeto, seguindo o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
+## [2026-12-03]
+
+### Adicionado
+- `docs/screenshots/`: seis capturas de tela do aplicativo.
+- `README.md`: seção de capturas de tela, espaço para o vídeo de demonstração no YouTube e link da versão web.
+
+### Alterado
+- `README.md`: situação do projeto atualizada com a integração do app à API e com as telas de login e cadastro; tabela de funcionalidades revisada; roadmap com os itens já entregues.
+- `frontend/README.md`: modos de funcionamento (com API e com dados de teste), estrutura, fluxo de dados e limitações conhecidas atualizados.
+- `docs/proposta.md`, `docs/diagramas.md`, `docs/prototipo.md`, `docs/privacidade.md`, `ACCESSIBILITY.md` e `SUPPORT.md`: removidas as referências ao app sem integração e sem as telas de login e cadastro.
+- Wiki: `Home` com a situação atual do projeto.
+
+## [2026-11-30]
+
+### Adicionado
+- Integração do app com a API (`feat(frontend)`).
+
+### Corrigido
+- Compatibilidade com o Expo SDK 58.
+
+## [2026-11-29]
+
+### Adicionado
+- Tela de login no front-end (#57).
+
 ## [2026-11-28]
 
 ### Alterado
