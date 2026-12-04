@@ -4,13 +4,13 @@
 
 ## Sobre o protótipo
 
-As imagens abaixo mostram o **protótipo visual** do MedControl, feito para definir a aparência e a navegação do aplicativo. Elas podem diferir da versão implementada, que está em desenvolvimento e usa dados de teste. A paleta e a tipografia ficam em [UI-UX.md](../UI-UX.md).
+As imagens abaixo mostram o **protótipo visual** do MedControl, feito para definir a aparência e a navegação do aplicativo. Elas podem diferir da versão implementada, que já está integrada à API. A paleta e a tipografia ficam em [UI-UX.md](../UI-UX.md).
 
 ## Situação das telas
 
 | Tela do protótipo | Situação | Tela no app implementado |
 | :--- | :--- | :--- |
-| Login e cadastro | MVP | Não implementada (o app não tem tela de login nem de cadastro) |
+| Login e cadastro | MVP | Implementada |
 | Início | MVP | Aba **Hoje** |
 | Resumo do dia | MVP | Resumo no topo da aba **Hoje** |
 | Menu principal | MVP | Barra de abas |
