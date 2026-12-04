@@ -14,7 +14,7 @@ Aplicativo que organiza medicamentos e horários, mostra a cada dia o que precis
 
 Os lembretes seguem quatro canais:
 
-1. **SMS (implementado no back-end):** enviado pelo servidor por meio da Twilio, sem exigir que a pessoa instale nada novo. Exige consentimento próprio, e a ativação ainda é feita pela API, porque o aplicativo não tem tela para isso;
+1. **SMS (implementado no back-end):** enviado pelo servidor por meio da Twilio, sem exigir que a pessoa instale nada novo. Exige consentimento próprio, e a ativação ainda é feita pela API, porque o aplicativo ainda não tem tela para isso;
 2. **WhatsApp (planejado):** canal que a maioria do público já usa;
 3. **Notificações padrão do celular (planejado):** geradas pelo próprio aparelho;
 4. **Agendas (planejado):** integração com o Google Agenda e com o calendário do celular.
@@ -36,22 +36,22 @@ Somente o SMS existe na versão atual, e apenas no back-end.
 
 ## Situação das funcionalidades
 
-Em 28/11/2026. O app funciona com dados de teste; a integração com a API fica como melhoria futura.
+Em 04/12/2026. O app está integrado à API e também funciona com dados de teste, para demonstração.
 
 | Funcionalidade | Back-end | Front-end | Integrado |
 | :--- | :--- | :--- | :--- |
-| Cadastro e login | Pronto | Não implementado (não há tela de login nem de cadastro) | Não |
-| Medicamentos e horários | Pronto | Pronto (dados de teste) | Não |
-| Doses do dia e registro | Pronto | Pronto (dados de teste) | Não |
-| Histórico | Pronto | Pronto (dados de teste) | Não |
-| Estoque | Pronto (limite por medicamento e desconto automático ao registrar dose tomada) | Ajuste manual e selo (limite fixo de 5) | Não |
-| Perfil e dados de saúde | Pronto | Pronto (dados de teste) | Não |
+| Cadastro e login | Pronto | Pronto (telas de login e cadastro) | Sim |
+| Medicamentos e horários | Pronto | Pronto | Sim |
+| Doses do dia e registro | Pronto | Pronto (com lembrete simulado dentro do app) | Sim |
+| Histórico | Pronto | Pronto | Sim |
+| Estoque | Pronto (limite por medicamento e desconto automático ao registrar dose tomada) | Ajuste manual e selo de estoque baixo (limite do medicamento, padrão 5, ainda não editável na tela) | Sim |
+| Perfil e dados de saúde | Pronto | Pronto | Sim |
 | Lembretes por SMS (dose e estoque baixo) | Pronto (Twilio) | Não | Não |
 | Preferências de lembrete e consentimento | Pronto (`/api/reminders`) | Interruptor em Ajustes, sem efeito | Não |
 | Lembretes por WhatsApp | Não | Não | Não |
 | Notificações do celular | Não | Não | Não |
 | Integração com Google Agenda e calendário do celular | Não | Não | Não |
-| Desconto automático de estoque | Pronto | Não (dados de teste) | Não |
+| Desconto automático de estoque | Pronto | Pronto (o app mostra o valor atualizado pela API) | Sim |
 
 ## Requisitos
 
