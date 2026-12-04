@@ -6,14 +6,14 @@ A fonte do modelo de dados é o `backend/tables.sql`. Se o banco mudar, atualize
 
 ## Arquitetura
 
-Situação atual: o app usa dados de teste e ainda não chama a API. O back-end já envia lembretes por SMS pela Twilio.
+Situação atual: o app está integrado à API (com dados de teste como modo alternativo de demonstração). O back-end também envia lembretes por SMS pela Twilio.
 
 ```mermaid
 flowchart LR
-    T["Telas<br/>(Hoje, Medicamentos, Histórico, Ajustes)"] --> S["MedStore<br/>(estado do app)"]
-    S --> M["Dados de teste<br/>(mocks)"]
-    S -.->|"próxima etapa"| C["Cliente da API<br/>(services/api.ts)"]
-    C -.->|"HTTP + JWT"| B["API FastAPI"]
+    T["Telas<br/>(Login, Cadastro, Hoje, Medicamentos, Histórico, Ajustes)"] --> S["MedStore<br/>(estado do app)"]
+    S -->|"modo com API"| C["Cliente da API<br/>(services/api.ts)"]
+    S -.->|"modo de demonstração"| M["Dados de teste<br/>(mocks)"]
+    C -->|"HTTP + JWT"| B["API FastAPI"]
     B --> D[("Supabase<br/>PostgreSQL")]
     B -->|"lembretes por SMS"| W["Twilio"]
     W --> U(["SMS do usuário"])
@@ -22,7 +22,7 @@ flowchart LR
     S -.->|"planejado"| N["Notificações e calendário do celular"]
 ```
 
-As linhas tracejadas ainda **não estão ligadas**. Os lembretes por SMS partem do servidor e já funcionam no back-end; o WhatsApp e a agenda são planejados, e as notificações e o calendário do celular serão tratados no próprio aparelho.
+A linha tracejada para os dados de teste é o modo de demonstração, usado quando `EXPO_PUBLIC_API_URL` não está definida. As demais linhas tracejadas ainda **não estão ligadas**. Os lembretes por SMS partem do servidor e já funcionam no back-end; o WhatsApp e a agenda são planejados, e as notificações e o calendário do celular serão tratados no próprio aparelho.
 
 ## Casos de uso
 
@@ -51,9 +51,11 @@ flowchart LR
     U --> UC8
 ```
 
+No aplicativo, "Excluir conta" hoje apenas encerra a sessão. A exclusão lógica já existe no back-end, mas a tela ainda não a chama.
+
 ## Fluxograma: cadastro e login
 
-Fluxo do back-end. O aplicativo ainda **não tem tela de login nem de cadastro**; elas fazem parte das melhorias futuras.
+Fluxo usado pelas telas de login e cadastro do aplicativo (no modo com API). A recuperação de senha ainda não existe.
 
 ```mermaid
 flowchart TD
@@ -90,16 +92,18 @@ flowchart TD
 flowchart TD
     A([Aba Hoje]) --> B{Status da dose}
     B -- "Tomada ou não tomada" --> C[Nada acontece]
-    B -- Pendente --> D[Usuário toca na dose]
-    D --> E{Escolha}
-    E -- Cancelar --> A
+    B -- Pendente --> D[Lembrete aparece ou usuário toca na dose]
+    D --> E{Escolha no lembrete}
+    E -- Fechar --> A
+    E -- "Lembrar depois" --> K["Avisa de novo em 10 segundos<br/>(não é salvo no banco)"]
+    K --> D
     E -- "Tomei" --> F[Registrar como tomada]
     E -- "Não tomei" --> G[Registrar como não tomada]
     F --> H[Aparece no Histórico]
     G --> H
 ```
 
-No aplicativo atual (dados de teste), o registro **não desconta o estoque**: ele só muda pelos botões de + e - em Medicamentos. No back-end, registrar uma dose como **tomada** desconta o estoque automaticamente. Os lembretes por SMS existem apenas no back-end; WhatsApp, notificações do celular e agendas ainda não existem.
+Com a API, registrar uma dose como **tomada** desconta o estoque automaticamente, pelo back-end, e o app recarrega o valor atualizado. No modo de dados de teste, o estoque só muda pelos botões de + e - em Medicamentos. O lembrete é uma simulação dentro do app, e não uma notificação do celular. Os lembretes por SMS existem apenas no back-end; WhatsApp, notificações do celular e agendas ainda não existem.
 
 ## Fluxograma: gestão de medicamentos
 
@@ -144,7 +148,7 @@ sequenceDiagram
 
 ## Diagrama de sequência: registro de dose
 
-Sequência prevista para quando o app estiver integrado.
+Sequência do registro de dose com o app integrado à API.
 
 ```mermaid
 sequenceDiagram
