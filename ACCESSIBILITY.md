@@ -109,14 +109,14 @@ Quando os testes forem feitos, esta seção listará os sistemas operacionais e 
 
 Estas são barreiras que já sabemos que existem, ou que ainda não foram tratadas:
 
-- **O aplicativo ainda não tem lembretes de dose.** O servidor já envia lembretes por **SMS**, mas o app não tem tela para ativá-los, e o interruptor "Lembrete de dose" em Ajustes ainda não tem efeito. Enquanto isso, a pessoa precisa conferir a aba "Hoje" por conta própria. Som, vibração e exibição do SMS na tela bloqueada dependem das configurações do celular da própria pessoa, e **o MedControl não controla isso**. O WhatsApp, as notificações do celular e a integração com agendas são planejados e ainda não têm acessibilidade avaliada;
+- **O aplicativo ainda não tem lembretes de dose.** O servidor já envia lembretes por **SMS**, mas o app não tem tela para ativá-los, e o interruptor "Lembrete de dose" em Ajustes ainda não tem efeito. A tela Hoje mostra um lembrete simulado dentro do app, que não substitui uma notificação do celular. Enquanto isso, a pessoa precisa conferir a aba "Hoje" por conta própria. Som, vibração e exibição do SMS na tela bloqueada dependem das configurações do celular da própria pessoa, e **o MedControl não controla isso**. O WhatsApp, as notificações do celular e a integração com agendas são planejados e ainda não têm acessibilidade avaliada;
 - **O aplicativo não tem ajuste de tamanho de fonte próprio.** O texto acompanha o tamanho de fonte do aparelho, mas algumas telas têm largura fixa ou `numberOfLines` (por exemplo, o Histórico) e podem cortar ou quebrar o layout com a fonte muito grande;
 - **Alguns alvos de toque são pequenos**, como os chips de horário no formulário de medicamento;
 - **Parte das informações usa emojis como ícones** (resumo de "Hoje", status e filtros), e o resumo não tem texto equivalente;
 - **O texto secundário e a borda dos campos não atingem o contraste mínimo.** O texto secundário (`#6A89A7`) tem 3,65:1 sobre branco, e a borda (`#E1EBF5`) tem 1,21:1. Detalhes em [UI-UX.md](./UI-UX.md#contraste);
 - **Não há modo de alto contraste nem modo escuro**;
 - **O suporte a leitores de tela ainda não foi avaliado.** Não sabemos se todos os botões e campos são anunciados corretamente;
-- **O aplicativo não tem tela de login nem de cadastro**, então ainda não há fluxo de entrada para avaliar;
+- **O link "Esqueci minha senha"** aparece na tela de login, mas ainda não tem ação, o que deixa sem alternativa quem esquece a senha;
 - **A navegação simplificada ainda não existe.** O fluxo atual tem várias telas e pode ser cansativo para algumas pessoas;
 - **O registro de dose usa uma janela de diálogo com três botões**, e não um botão grande dedicado.
 

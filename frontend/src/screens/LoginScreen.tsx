@@ -52,7 +52,7 @@ export default function LoginScreen({
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState('');
 
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   function validate() {
     const newErrors: { email?: string; password?: string } = {};

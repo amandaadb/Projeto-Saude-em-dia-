@@ -8,6 +8,7 @@ import { MedicationCard } from '../components/MedicationCard';
 import { StockStepper } from '../components/StockStepper';
 import { AppButton } from '../components/AppButton';
 import { useMedStore } from '../store/MedStore';
+import { errorMessage, notify } from '../utils/notify';
 import { isLowStock, MAX_STOCK } from '../utils/doses';
 
 type Props = {
@@ -49,7 +50,7 @@ export function MedicinesScreen({ onAdd, onEdit }: Props) {
             lowStock={isLowStock(item)}
             onPress={() => onEdit(item.id)}
           >
-            <StockStepper value={item.stock} max={MAX_STOCK} onChange={(delta) => adjustStock(item.id, delta)} />
+            <StockStepper value={item.stock} max={MAX_STOCK} onChange={(delta) => adjustStock(item.id, delta).catch((e) => notify('Estoque não atualizado', errorMessage(e)))} />
           </MedicationCard>
         )}
       />

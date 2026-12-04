@@ -8,7 +8,7 @@ O MedControl lida com informações sobre medicamentos, tratamentos, alergias e 
 
 Este documento explica quais dados coletamos, para que usamos, onde ficam guardados, com quem podem ser compartilhados, quais são os seus direitos e como falar conosco.
 
-> O MedControl é um projeto acadêmico em desenvolvimento. Este documento descreve o funcionamento previsto e as intenções da equipe, e **não é um parecer jurídico**. Na versão atual, o aplicativo ainda usa dados de teste e **não envia dados para a API**. O back-end já tem lembretes por **SMS**, que só funcionam se o servidor for configurado com uma conta Twilio e se a pessoa der o consentimento pela API. Os lembretes por WhatsApp, as notificações do celular e a integração com agendas **ainda não existem**; as regras sobre eles valem para quando forem ativados.
+> O MedControl é um projeto acadêmico em desenvolvimento. Este documento descreve o funcionamento previsto e as intenções da equipe, e **não é um parecer jurídico**. Na versão atual, o aplicativo envia os dados da conta e do tratamento para a API quando está configurado com ela; sem a API, usa apenas dados de teste. O back-end já tem lembretes por **SMS**, que só funcionam se o servidor for configurado com uma conta Twilio e se a pessoa der o consentimento pela API. Os lembretes por WhatsApp, as notificações do celular e a integração com agendas **ainda não existem**; as regras sobre eles valem para quando forem ativados.
 
 ## Quais dados coletamos?
 
@@ -92,7 +92,7 @@ Os dados são acessados apenas pelo próprio usuário e pelos serviços técnico
 
 | Serviço | O que recebe | Quando |
 | :--- | :--- | :--- |
-| **Supabase** | Todos os dados do app, para armazenamento | Desde a integração do app com a API |
+| **Supabase** | Todos os dados do app, para armazenamento | Sempre que o app é usado com a API |
 | **Twilio** (envio de SMS) | O número de telefone dos lembretes e o texto genérico do lembrete | Somente se você ativar os lembretes por SMS |
 | **Provedor de WhatsApp** (a definir) | O seu número de telefone e o texto do lembrete | Somente se o WhatsApp for criado e você o ativar (planejado) |
 | **Google** (Google Agenda) | Os eventos criados na sua agenda | Somente se você autorizar a integração (planejado) |
