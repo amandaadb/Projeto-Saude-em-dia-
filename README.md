@@ -19,7 +19,32 @@ Documentação relacionada: [Proposta](./docs/proposta.md) · [Diagramas](./docs
 
 ---
 
+## Problema
+
+Pessoas em tratamento contínuo, principalmente idosos e pacientes com várias medicações, esquecem horários, tomam doses em duplicidade ou deixam o estoque acabar. Cuidadores têm dificuldade de acompanhar essa rotina.
+
+A validação do problema foi feita pela equipe na fase de requisitos do projeto de extensão. Mais detalhes na [Proposta](./docs/proposta.md).
+
+## Solução
+
+Aplicativo que organiza medicamentos e horários, mostra a cada dia o que precisa ser tomado e registra o histórico de doses, reduzindo esquecimentos e uso fora do horário. O app também controla o estoque e avisa quando um medicamento está acabando.
+
+Os lembretes por SMS já existem no back-end. Os lembretes por WhatsApp, as notificações do celular e a integração com agendas estão no [roadmap](#melhorias-futuras-roadmap).
+
+## Impacto social
+
+O MedControl busca dar mais autonomia e segurança a quem depende de medicação todos os dias:
+
+- **Adesão ao tratamento:** a rotina de doses fica visível e registrada, o que ajuda a evitar esquecimentos;
+- **Segurança:** o registro de doses ajuda a evitar duplicidade e uso fora do horário;
+- **Apoio a familiares e cuidadores:** o acompanhamento do histórico facilita a conversa sobre o tratamento (o modo cuidador está no roadmap);
+- **Acessibilidade e privacidade:** a equipe documenta os compromissos e as limitações em [ACCESSIBILITY.md](./ACCESSIBILITY.md) e em [docs/privacidade.md](./docs/privacidade.md), em linha com a LGPD.
+
+Trata-se de um potencial de impacto: nesta entrega acadêmica ainda não houve medição com usuários reais.
+
 ## Situação do projeto
+
+**Status:** primeira entrega concluída, com back-end completo, aplicativo com todas as telas do MVP e integração entre os dois. A evolução está no [roadmap](#melhorias-futuras-roadmap).
 
 O projeto é acadêmico. A **primeira entrega** reúne um **back-end completo** (API em FastAPI), um **aplicativo com todas as telas do MVP** e a **integração entre os dois**: o app já permite criar conta, entrar e gerenciar medicamentos, horários, doses, histórico, estoque e perfil, tudo salvo pela API.
 
@@ -75,10 +100,49 @@ Observações importantes:
 
 ## Como rodar
 
-- **Back-end:** veja [backend/README.md](./backend/README.md);
-- **Front-end:** veja [frontend/README.md](./frontend/README.md).
+O jeito mais rápido de conhecer o app é a [versão web](https://projetosaudeemdia.expo.app). Para rodar no seu computador, siga os passos abaixo.
 
-Para usar o app com a API, ligue o back-end e defina `EXPO_PUBLIC_API_URL` no front-end. Sem a variável, o app abre com dados de teste.
+### Pré-requisitos
+
+- [Node.js LTS](https://nodejs.org), para o front-end;
+- Python 3, para o back-end;
+- Aplicativo **Expo Go** no celular (opcional; também dá para abrir no navegador);
+- Uma conta no Supabase, para o banco de dados (só no modo com API).
+
+### 1. Back-end (API)
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # no Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+# Crie o arquivo .env (modelo e variáveis em backend/README.md)
+python main.py                   # ou: uvicorn main:app --reload
+```
+
+Antes de subir a API, crie o banco: no editor SQL do Supabase, execute o arquivo `backend/tables.sql` inteiro, uma única vez. Com a API no ar, a documentação interativa (Swagger) fica em `http://localhost:8000/docs`.
+
+### 2. Front-end (aplicativo)
+
+```bash
+cd frontend
+npm install
+npx expo start                   # mostra um QR code; leia com o Expo Go
+```
+
+- **Com a API:** crie o arquivo `frontend/.env.local` com `EXPO_PUBLIC_API_URL=http://SEU_IP:8000`. No celular físico, use o IP do computador que roda o back-end (os dois na mesma rede Wi-Fi), e não `localhost`;
+- **Sem a API:** não defina a variável. O app abre com dados de teste e sem login, e não precisa do back-end.
+
+Detalhes: [frontend/README.md](./frontend/README.md) e [backend/README.md](./backend/README.md).
+
+## Como usar
+
+1. **Crie sua conta e entre** (no modo com API). No modo de dados de teste, o app abre direto;
+2. Na aba **Medicamentos**, toque em "Adicionar medicamento" e preencha os dados e os horários;
+3. Na aba **Hoje**, veja as doses do dia. No horário, o app mostra o lembrete com os botões "Tomei", "Lembrar depois" e "Não tomei";
+4. Ajuste o **estoque** com os botões + e − na lista de medicamentos. O app avisa quando o estoque está baixo;
+5. Consulte as doses registradas na aba **Histórico**, com filtro por tomadas e não tomadas;
+6. Em **Ajustes**, edite o perfil, os dados de saúde e a conta, ou saia do app.
 
 ## Equipe
 
@@ -220,6 +284,16 @@ O **MedControl** foi desenvolvido para facilitar a organização de medicamentos
 - [ ] **Testes automatizados:** testes unitários e de interface.
 
 > As melhorias serão avaliadas conforme a viabilidade técnica, as necessidades dos usuários e a evolução do projeto. As funcionalidades marcadas como pendentes são possibilidades futuras e **não estão implementadas** na versão atual.
+
+## Referências
+
+Documentação oficial das tecnologias e normas relacionadas ao projeto:
+
+1. [Expo](https://docs.expo.dev): ambiente e execução do aplicativo;
+2. [FastAPI](https://fastapi.tiangolo.com): API do back-end;
+3. [Supabase](https://supabase.com/docs): banco de dados PostgreSQL;
+4. [Twilio: SMS de teste](https://www.twilio.com/docs/usage/trials/try-out-sms): lembretes por SMS;
+5. [Lei Geral de Proteção de Dados (Lei nº 13.709/2018)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm): tratamento de dados pessoais e de saúde.
 
 ---
 
