@@ -4,6 +4,9 @@
 
 ## [2026-12-04]
 
+### Adicionado
+- Adiciona o link do vídeo do projeto no YouTube ao `README.md`.
+
 ### Alterado
 - `backend/README.md`: removida a frase que dizia que o front-end não estava integrado.
 
