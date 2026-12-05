@@ -7,7 +7,7 @@
 ## Vídeo de demonstração
 
 <!-- Quando o vídeo estiver pronto, troque "em breve" por: [Assistir no YouTube](COLE_AQUI_O_LINK) -->
-▶️ **Vídeo no YouTube:** em breve
+▶️ **Vídeo no YouTube:** https://www.youtube.com/watch?v=twu4OXCCBE4
 
 ## Acesse o aplicativo
 
